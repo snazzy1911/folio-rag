@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Folio · Document Q&A</title>
+    <link rel="icon" href="/static/mark.svg" />
+    <link rel="stylesheet" href="/static/style.css" />
+    <script src="/static/app.js" defer></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap top">
+        <a class="brand" href="#/ask"
+          ><img src="/static/mark.svg" alt="" width="36" height="36" />Folio</a
+        >
+        <nav aria-label="Workspace">
+          <a href="#/ask"><i data-icon="chat"></i>Q&A</a>
+          <a href="#/documents"
+            ><i data-icon="files"></i>Documents <span id="count"></span
+          ></a>
+          <a href="#/evaluation"><i data-icon="bars"></i>Evaluation</a>
+        </nav>
+        <button id="upload" class="push">
+          <i data-icon="upload"></i> Upload<span class="wide"> document</span>
+        </button>
+        <input type="file" id="file" hidden accept=".txt,.md,.pdf" />
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="row heading">
+        <h1 id="title">Document Q&A</h1>
+        <span class="status push" id="status">Local retrieval</span>
+      </div>
+      <p id="message" role="alert" hidden></p>
+      <section id="ask">
+        <form id="question" class="box">
+          <div class="query">
+            <i data-icon="search"></i>
+            <input
+              required
+              type="text"
+              aria-label="Your question"
+              id="q"
+              maxlength="500"
+              autocomplete="off"
+              placeholder="Ask a question about your documents…"
+            />
+            <label class="select"
+              ><i data-icon="layers"></i
+              ><select aria-label="Retrieval strategy" id="mode">
+                <option>Hybrid</option>
+                <option>BM25</option>
+                <option>TF-IDF</option></select
+              ><i data-icon="down"></i
+            ></label>
+            <button class="primary" id="submit">
+              Ask <i data-icon="arrow"></i>
+            </button>
+          </div>
+          <label id="remote" hidden
+            ><input type="checkbox" id="generate" /> Generate with OpenAI ·
+            Sends your question and up to three passages</label
+          >
+        </form>
+        <div class="pair" id="output">
+          <article class="box answer">
+            <div class="row">
+              <span class="tile"><i data-icon="spark"></i></span>
+              <h2>Answer</h2>
+              <span class="tag" id="kind"></span>
+              <button
+                id="copy"
+                class="bare push"
+                title="Copy answer"
+                aria-label="Copy answer"
+              >
+                <i data-icon="copy"></i>
+              </button>
+            </div>
+            <div id="text" aria-live="polite">
+              Ask a question to see evidence from your documents.
+            </div>
+          </article>
+          <article class="box sources">
+            <div class="row">
+              <i data-icon="book"></i>
+              <h2>Sources</h2>
+              <span class="counter" id="num">0</span>
+            </div>
+            <div id="sources"></div>
+          </article>
+        </div>
+      </section>
+      <section id="documents" hidden>
+        <div class="box">
+          <div class="row">
+            <h2>Library</h2>
+            <span class="muted">PDF, TXT or Markdown · Up to 2 MB each</span>
+          </div>
+          <div id="library"></div>
+        </div>
+      </section>
+      <section id="comparison" class="box">
+        <div class="row bar">
+          <i data-icon="bars"></i>
+          <h2>Retrieval comparison</h2>
+          <span class="muted" id="subtitle"></span>
+          <button class="push" id="run">
+            <i data-icon="refresh"></i> Run evaluation
+          </button>
+        </div>
+        <div class="scroll">
+          <table aria-label="Retrieval strategy metrics">
+            <thead>
+              <tr>
+                <th>Strategy</th>
+                <th>Recall<span class="break"> @1</span></th>
+                <th>Recall<span class="break"> @3</span></th>
+                <th>MRR</th>
+                <th>
+                  Avg. <span class="unit">latency</span
+                  ><span class="short">ms</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody id="metrics"></tbody>
+          </table>
+        </div>
+        <div class="row footer">
+          <span class="muted" id="note"></span>
+          <a href="#/evaluation" id="details" class="push"
+            >View details <i data-icon="right"></i
+          ></a>
+          <button id="download" class="push" hidden>
+            <i data-icon="download"></i> Export JSON
+          </button>
+        </div>
+      </section>
+      <section id="evaluation" hidden>
+        <div class="box">
+          <h2>Test questions</h2>
+          <p class="muted">
+            Choose one expected document per question. Saving the same question
+            updates its target.
+          </p>
+          <form id="caseForm">
+            <input
+              id="test"
+              required
+              maxlength="500"
+              placeholder="Enter a test question"
+              aria-label="Test question"
+            />
+            <select
+              id="target"
+              aria-label="Expected document"
+              required
+            ></select>
+            <button class="primary" id="save">Save question</button>
+          </form>
+          <div class="scroll">
+            <table aria-label="Expected document ranks">
+              <thead>
+                <tr>
+                  <th>Question</th>
+                  <th>Expected document</th>
+                  <th>Hybrid</th>
+                  <th>BM25</th>
+                  <th>TF-IDF</th>
+                  <th aria-label="Remove"></th>
+                </tr>
+              </thead>
+              <tbody id="ranks"></tbody>
+            </table>
+          </div>
+          <details>
+            <summary>How to read these results</summary>
+            <p>
+              Each cell gives the rank of the expected document. A dash means
+              the strategy missed it. Recall @1 and @3 count how often the
+              expected document appears in the first one or three results. MRR
+              averages the reciprocal rank, with zero for misses.
+            </p>
+            <p>
+              Hybrid combines BM25 word matches and TF-IDF character matches
+              using reciprocal rank fusion. Latency measures retrieval per
+              question, excluding indexing and generation. These scores measure
+              retrieval only.
+            </p>
+          </details>
+        </div>
+      </section>
+    </main>
+    <dialog id="dialog" aria-labelledby="sourceTitle">
+      <div class="row">
+        <h2 id="sourceTitle"></h2>
+        <button id="close" class="bare push" aria-label="Close">
+          <i data-icon="close"></i>
+        </button>
+      </div>
+      <div id="body"></div>
+      <button id="full">Read full document <i data-icon="right"></i></button>
+    </dialog>
+  </body>
+</html>

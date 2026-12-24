@@ -1,0 +1,90 @@
+{
+  "documents": [
+    [
+      "Remote Work Policy",
+      "Employees may work remotely up to three days per week with manager approval. Teams meet in the office on Tuesdays and Thursdays."
+    ],
+    [
+      "Equipment Guide",
+      "Remote employees receive a one-time $750 home office stipend for a desk, chair or monitor. Submit receipts within 30 days."
+    ],
+    [
+      "Security Handbook",
+      "Remote work requires a company-managed laptop and a VPN connection. Multi-factor authentication is mandatory for all accounts."
+    ],
+    [
+      "Time Off Policy",
+      "Employees receive 20 paid vacation days each year. Request time off at least two weeks in advance."
+    ],
+    [
+      "Travel Guidelines",
+      "Business travel requires advance manager approval. Meals are reimbursed up to $80 per day."
+    ],
+    [
+      "Expense Policy",
+      "Expense reports must include receipts for purchases over $25. Approved expenses are reimbursed within ten business days."
+    ],
+    [
+      "Benefits Guide",
+      "Health coverage begins on the first day of employment. Employees can enroll dependents within 30 days."
+    ],
+    [
+      "Office Access",
+      "The office is open from 7 am to 8 pm on weekdays. Visitors must sign in at reception."
+    ],
+    [
+      "Incident Response",
+      "Report lost laptops to the security team within one hour. The team will revoke access and remotely erase the device."
+    ]
+  ],
+  "cases": [
+    [
+      "What is the remote work policy?",
+      1
+    ],
+    [
+      "How much is the home office stipend?",
+      2
+    ],
+    [
+      "Is a VPN required?",
+      3
+    ],
+    [
+      "How many vacation days do employees get?",
+      4
+    ],
+    [
+      "Travel meal reimbursement limit?",
+      5
+    ],
+    [
+      "When do I need expense receipts?",
+      6
+    ],
+    [
+      "When does health insurance start?",
+      7
+    ],
+    [
+      "Office opening hours?",
+      8
+    ],
+    [
+      "I lost my laptop",
+      9
+    ],
+    [
+      "Who approves working remotely?",
+      1
+    ],
+    [
+      "Can I expense a monitor?",
+      2
+    ],
+    [
+      "What is the deadline for reporting a missing laptop?",
+      9
+    ]
+  ]
+}

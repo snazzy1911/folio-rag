@@ -1,0 +1,49 @@
+name: Verify Folio
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - name: Install test dependencies
+        run: |
+          python -m pip install -r requirements-dev.txt -r requirements-browser.txt
+          python -m pip check
+      - name: Check Python and JavaScript
+        run: |
+          ruff check .
+          ruff format --check .
+          node --check folio/static/app.js
+      - name: Test API and ranking
+        run: python -m pytest
+      - name: Exercise the UI on desktop and mobile
+        run: |
+          python -m playwright install --with-deps chromium
+          python tests/browser_smoke.py
+  container:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Check production startup and access control
+        run: |
+          export FOLIO_PASSWORD="$(openssl rand -hex 24)"
+          trap 'docker compose down -v' EXIT
+          docker compose up --build --wait --wait-timeout 90
+          curl -fsS http://127.0.0.1:8000/readyz
+          test "$(curl -sS -o /dev/null -w '%{http_code}' http://127.0.0.1:8000/data)" = 401
+          curl -fsS -u "folio:$FOLIO_PASSWORD" http://127.0.0.1:8000/data

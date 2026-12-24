@@ -1,0 +1,22 @@
+services:
+  folio:
+    build: .
+    environment:
+      FOLIO_PASSWORD: ${FOLIO_PASSWORD:?Set FOLIO_PASSWORD in .env}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      FOLIO_MODEL: ${FOLIO_MODEL:-gpt-4.1-mini}
+    volumes:
+      - folio-data:/data
+    ports:
+      - "127.0.0.1:8000:8000"
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64m
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 1g
+    pids_limit: 100
+volumes:
+  folio-data:

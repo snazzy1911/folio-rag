@@ -1,0 +1,15 @@
+**
+!requirements.txt
+!app.py
+!folio/
+!folio/*.py
+!folio/demo.json
+!folio/static/
+!folio/static/*.html
+!folio/static/*.css
+!folio/static/*.js
+!folio/static/*.svg
+**/__pycache__/
+**/.env*
+**/*.db*
+**/*.pyc
